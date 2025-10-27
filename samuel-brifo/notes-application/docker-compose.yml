@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # Database Service (PostgreSQL)
+  postgres:
+    image: postgres:14 
+    container_name: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgresIsBae@CSS#24
+      POSTGRES_DB: notes_db
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - notes-network
+
+  # Backend Service (Spring Boot)
+  backend:
+    build:
+      context: ./
+    container_name: notes-app-backend-container
+    depends_on:
+      - postgres
+    ports:
+      - "8088:8088"
+    networks:
+      - notes-network
+
+  # Frontend Service (React/Vite)
+  frontend:
+    build:
+      context: ./src/main/ui
+    container_name: notes-web-ui
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+    networks:
+      - notes-network
+
+volumes:
+  postgres-data:
+
+networks:
+  notes-network:
+    driver: bridge

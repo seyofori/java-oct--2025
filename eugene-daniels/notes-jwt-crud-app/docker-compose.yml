@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: notes-postgres
+    environment:
+      POSTGRES_DB: notes_db
+      POSTGRES_USER: eugene
+      POSTGRES_PASSWORD: superman  #notespassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - notes-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eugene -d notes_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Spring Boot API
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: notes-api
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/notes_db
+      SPRING_DATASOURCE_USERNAME: eugene
+      SPRING_DATASOURCE_PASSWORD: superman
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - notes-network
+    restart: on-failure
+
+  # React Vite UI
+  ui:
+    build:
+      context: ./ui
+      dockerfile: Dockerfile
+    container_name: notes-ui
+    environment:
+      VITE_API_URL: http://localhost:8080
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./ui:/app
+      - /app/node_modules
+    depends_on:
+      - api
+    networks:
+      - notes-network
+    stdin_open: true
+    tty: true
+
+networks:
+  notes-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

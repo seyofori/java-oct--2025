@@ -1,1 +1,21 @@
-/EVALUATION_REPORT.md
+# Git and IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.iml
+
+# Build outputs
+target/
+build/
+dist/
+node_modules/
+
+# Log files
+*.log
+
+# OS generated files
+.DS_Store*
+.Spotlight-V100
+.Trashes
+ehthumbs.db

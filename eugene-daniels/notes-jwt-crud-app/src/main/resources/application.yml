@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: notes-api
+  datasource:
+    url: jdbc:postgresql://localhost:5432/notes_db
+    username: postgres
+    password: superman
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  security:
+    user:
+      name: admin
+      password: password
+
+jwt:
+  secret: CgPWtrLYcXCE+0VXe68MbRZ67kjym9eN7fo35vEwQjc=
+  expiration: 86400000
+
+server:
+  port: 8080
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+
+logging:
+  level:
+    org.springframework: DEBUG
